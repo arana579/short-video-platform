@@ -1,0 +1,5 @@
+com\example\contentservice\ContentServiceApplication.class
+com\example\contentservice\controller\ContentController.class
+com\example\contentservice\mapper\ContentMapper.class
+com\example\contentservice\mapper\entity\Content.class
+com\example\contentservice\service\impl\ContentServiceImpl.class

@@ -1,0 +1,11 @@
+com\example\common\mapper\FavoriteMapper.class
+com\example\interactionservice\controller\InteractionController.class
+com\example\common\mapper\LikeMapper.class
+com\example\common\mapper\CommentMapper.class
+com\example\interactionservice\service\FollowService.class
+com\example\common\mapper\FollowMapper.class
+com\example\interactionservice\service\CommentService.class
+com\example\interactionservice\service\LikeService.class
+com\example\interactionservice\config\RedisConfig.class
+com\example\interactionservice\InteractionServiceApplication.class
+com\example\interactionservice\service\FavoriteService.class

@@ -1,0 +1,14 @@
+com\example\common\mapper\FavoriteMapper.class
+com\example\common\entity\User.class
+com\example\common\mapper\LikeMapper.class
+com\example\common\utils\JwtUtil.class
+com\example\common\entity\Video.class
+com\example\common\mapper\CommentMapper.class
+com\example\common\mapper\UserMapper.class
+com\example\common\mapper\FollowMapper.class
+com\example\common\entity\Follow.class
+com\example\common\entity\Like.class
+com\example\common\mapper\VideoMapper.class
+com\example\common\entity\Favorite.class
+com\example\common\result\Result.class
+com\example\common\entity\Comment.class

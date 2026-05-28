@@ -1,0 +1,149 @@
+### =====================================================================
+### 0. 全局物理配置（请通过 kubectl get svc 抓取你今天最新的网关随机端口）
+### =====================================================================
+@host = 192.168.48.200
+@port = 32335
+
+### =====================================================================
+### 1. 用户业务服务 (user-service) - 账号注册 （完美对齐源码！）
+### =====================================================================
+POST http://192.168.48.200:30081/api/user/register
+Content-Type: application/json
+
+{
+  "username": "testuser_01",
+  "password": "yourpassword",
+  "nickname": "战神"
+}
+
+### =====================================================================
+### 2. 用户业务服务 (user-service) - 账号登录 (自动提取 Token)
+### =====================================================================
+POST http://192.168.48.200:32335/user/login
+Content-Type: application/json
+
+{
+  "username": "testuser_01",
+  "password": "yourpassword"
+}
+
+> {%
+    if (response.status === 200 && response.body && response.body.token) {
+        client.global.set("auth_token", response.body.token);
+    } else if (response.status === 200 && response.body && response.body.data && response.body.data.token) {
+        client.global.set("auth_token", response.body.data.token);
+    }
+%}
+
+
+### =====================================================================
+### 3. 测试内容服务 (content-service) - 获取视频/新闻列表
+### =====================================================================
+GET http://192.168.48.200:32335/news/list
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+
+### =====================================================================
+### 4. 测试互动服务 (interaction-service) - 获取评论列表
+### =====================================================================
+GET http://192.168.48.200:32335/comment/list
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+### 1. 核心第一枪：注册一个全新用户（战神02）
+POST http://192.168.48.200:30081/api/user/register
+Content-Type: application/json
+
+{
+  "username": "testuser_02",
+  "password": "yourpassword",
+  "nickname": "战神02"
+}
+
+###
+### 2. 核心第二枪：穿透网关，向【内容服务】请求获取短视频/新闻列表
+GET http://localhost:8082/content/user/list?userId=2
+Accept: application/json
+
+
+### 2. 核心第二枪：发布短视频作品
+POST http://localhost:8082/content/publish
+Content-Type: application/json
+
+{
+  "title": "我的第一款微服务短视频！",
+  "videoUrl": "http://192.168.48.200:9000/media/video/01.mp4",
+  "userId": 2
+}
+
+### 3. 互动第一枪：完美拨正——给 ID=1 的内容视频点赞
+POST http://localhost:8083/interaction/like?userId=2&contentId=1
+
+### 4. 互动第二枪：查询这个用户点赞过的视频列表（顺便测试）
+GET http://localhost:8083/interaction/like/list?userId=2
+
+### 5. 用户服务第一枪：加上全局 api 前缀
+GET http://localhost:8081/api/user/2
+
+### 6. 用戶服務第二槍：如果上面還報 404，試試路徑參數（加在網址後面）
+GET http://localhost:8081/api/user/info?userId=2
+
+
+### ==================== 1. 用戶服務 (User) 撥正收網 ====================
+### 加上 /api 前綴，直接去拿剛才寫入 MySQL 的 userId=2 用戶數據
+GET http://localhost:8081/api/user/2
+
+### 如果上面依然 404，說明代碼裡用的是 Query 傳參，試試這一槍：
+### GET http://localhost:8081/api/user/info?userId=2
+
+
+### ==================== 2. 點讚互動服務 (Interaction) 完美解禁 ====================
+### 互动第一枪：路径用回 /interaction/like，参数用 ? 拼在后面
+POST http://localhost:8083/interaction/like?userId=2&contentId=1
+
+### ==================== 1. 内容服务 (Content - 8082) ====================
+
+### 核心第一枪：查询用户 2 的短视频作品列表（已跑通，用于验证 MySQL 连通性）
+GET http://localhost:8082/content/user/list?userId=2
+
+
+### ==================== 2. 点赞互动服务 (Interaction - 8083) ====================
+
+### 核心第二枪：给内容 ID=1 的视频点赞（直击刚刚修复的 Redis 和 MySQL 联调！）
+POST http://localhost:8083/interaction/like?userId=2&contentId=1
+
+### 核心第三枪：完美拨正——查询内容 ID=1 的视频被哪些用户点赞了
+GET http://localhost:8083/interaction/like/list?contentId=1
+
+
+### ==================== 3. 用户服务 (User - 8081) ====================
+
+### 核心第四枪：查询刚才人肉喂进去的测试用户数据
+GET http://localhost:8081/api/user/2
+
+### 如果上面依然 404，说明本地直连不需要 api 前缀，试试下面这枪备用线：
+GET http://localhost:8081/api/user/2
+
+
+
+
+### ==================== 1. 用户服务 (User - 8081) ====================
+
+### 核心第一枪：查询我们喂进去的测试用户（带 api 前缀）
+GET http://localhost:8081/api/user/2
+
+
+### ==================== 2. 内容服务 (Content - 8082) ====================
+
+### 核心第二枪：查询用户 2 的短视频作品列表
+GET http://localhost:8082/content/user/list?userId=2
+
+
+### ==================== 3. 点赞互动服务 (Interaction - 8083) ====================
+
+### 核心第三枪：给内容 ID=1 的视频点赞（直击活过来的 Redis 和 MySQL！）
+POST http://localhost:8083/interaction/like?userId=2&contentId=1
+
+### 核心第四枪：查询内容 ID=1 的视频被哪些用户点赞了（刚刚看源码破案的接口！）
+GET http://localhost:8083/interaction/like/list?contentId=1

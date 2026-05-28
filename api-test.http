@@ -1,0 +1,41 @@
+### 1. 测试 user-service：用户注册接口
+POST http://localhost:8080/api/user/user/register
+Content-Type: application/json
+
+{
+  "username": "local_test_ok",
+  "password": "123"
+}
+
+### 2. 测试 user-service：用户登录接口
+POST http://localhost:8080/user/login?username=aran_http_client&password=password123
+
+### 3. 测试 content-service：发布视频/图文接口
+POST http://localhost:8080/content/publish
+Content-Type: application/json
+
+{
+  "title": "我的第一个Rocky Linux云原生视频",
+  "videoUrl": "http://192.168.48.200:9000/short-video/test.mp4",
+  "userId": 1
+}
+
+### 4. 测试 content-service：查询个人作品列表
+GET http://localhost:8080/content/user/list?userId=1
+
+### 5. 测试 interaction-service：给视频点赞/取消点赞
+POST http://localhost:8080/interaction/like?contentId=1&userId=1
+
+### 6. 测试 interaction-service：查看视频点赞列表（来自Redis）
+GET http://localhost:8080/interaction/like/list?contentId=1
+
+### 7. 测试通过网关上传短视频/图片到 MinIO
+POST http://localhost:8080/content/file/upload
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="test_avatar.png"
+Content-Type: image/png
+
+< C:/Users/w2006/Desktop/my_test_image.png
+--WebAppBoundary--

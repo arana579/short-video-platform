@@ -1,0 +1,55 @@
+server:
+  port: 9999
+
+spring:
+  application:
+    name: gateway
+  main:
+    web-application-type: reactive
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.48.200:8848
+      config:
+        server-addr: 192.168.48.200:8848
+      gateway:
+        globalcors:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+        routes:
+          - id: user-route
+            uri: lb://user-service
+            predicates:
+              - Path=/user/**
+          # ⬇️ 追加下面这两个业务模块的路由规则
+          - id: content-route
+            uri: lb://content-service
+            predicates:
+              - Path=/content/**
+          - id: interaction-route
+            uri: lb://interaction-service
+            predicates:
+              - Path=/interaction/**
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/user/**
+        - id: content-service
+          uri: lb://content-service
+          predicates:
+            - Path=/api/content/**
+        - id: interaction-service
+          uri: lb://interaction-service
+          predicates:
+            - Path=/api/interaction/**
+
+# Eureka or Nacos discovery configuration can be added below

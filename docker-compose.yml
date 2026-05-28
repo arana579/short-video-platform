@@ -1,0 +1,155 @@
+version: '3.8'
+
+# 定义一个统一的微服务内部网络，方便容器之间通过容器名（如 mysql-dev）直接互调
+networks:
+  short-video-net:
+    driver: bridge
+
+services:
+  # ---------------- 1. MySQL 数据库 ----------------
+  mysql:
+    image: mysql:8.0 # 纯本地镜像读取
+    container_name: mysql-dev
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - /home/mysql/data:/var/lib/mysql # 数据持久化挂载
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 2. Redis 缓存 ----------------
+  redis:
+    image: redis:latest # 纯本地镜像读取
+    container_name: redis-dev
+    ports:
+      - "6379:6379"
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 3. Nacos 注册中心 ----------------
+  nacos:
+    image: nacos/nacos-server:v2.2.0
+    container_name: nacos-standalone
+    environment:
+      - MODE=standalone # 单机模式
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 4. MinIO 对象存储 ----------------
+  minio:
+    image: minio/minio
+    container_name: minio-server
+    volumes:
+      - /home/minio/data:/data
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    command: server /data --console-address ":9001"
+    networks:
+      - short-video-net
+    restart: always
+
+  # ============================== 核心重构：4个微服务全量本地外挂 ==============================
+
+  # ---------------- 5. 微服务网关 (Gateway) ----------------
+  gateway:
+    image: redis:latest # 🎯 强行借用本地绝对存在且完好的 Redis 镜像作为 Linux 系统底座
+    container_name: micro-gateway
+    # 🎯 核心修复：强行把 Redis 自带的默认入口抹成空白！
+    entrypoint: [""]
+    ports:
+      - "8080:8080"
+    volumes:
+      # 1. 把虚拟机本地下载好的完美 JDK 挂载进容器内部
+      - /root/project/jdk1.8.0_202:/usr/local/java
+      # 2. 把你的 Jar 包所在的编译目录挂载进容器内部
+      - /root/project/platform-parent/gateway/target:/app
+    environment:
+      - JAVA_HOME=/usr/local/java
+      - PATH=/usr/local/java/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/bin
+    # 3. 直接在容器内呼叫挂载进来的本地 java 强行起飞！
+    command: /usr/local/java/bin/java -jar /app/gateway-0.0.1-SNAPSHOT.jar
+    depends_on:
+      - nacos
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 6. 用户微服务 (user-service) ----------------
+  user-service:
+    image: redis:latest
+    container_name: micro-user
+    # 🎯 核心修复：强行把 Redis 自带的默认入口抹成空白！
+    entrypoint: [""]
+    ports:
+      - "8081:8081"
+    volumes:
+      - /root/project/jdk1.8.0_202:/usr/local/java
+      - /root/project/platform-parent/user-service/target:/app
+    environment:
+      - JAVA_HOME=/usr/local/java
+      - PATH=/usr/local/java/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/bin
+    command: /usr/local/java/bin/java -jar /app/user-service-1.0-SNAPSHOT.jar
+    depends_on:
+      - mysql
+      - redis
+      - nacos
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 7. 内容微服务 (content-service) ----------------
+  content-service:
+    image: redis:latest
+    container_name: micro-content
+    # 🎯 核心修复：强行把 Redis 自带的默认入口抹成空白！
+    entrypoint: [""]
+    ports:
+      - "8082:8082"
+    volumes:
+      - /root/project/jdk1.8.0_202:/usr/local/java
+      - /root/project/platform-parent/content-service/target:/app
+    environment:
+      - JAVA_HOME=/usr/local/java
+      - PATH=/usr/local/java/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/bin
+    command: /usr/local/java/bin/java -jar /app/content-service-0.0.1-SNAPSHOT.jar
+    depends_on:
+      - mysql
+      - minio
+      - nacos
+    networks:
+      - short-video-net
+    restart: always
+
+  # ---------------- 8. 互动微服务 (interaction-service) ----------------
+  interaction-service:
+    image: redis:latest
+    container_name: micro-interaction
+    # 🎯 核心修复：强行把 Redis 自带的默认入口抹成空白！
+    entrypoint: [""]
+    ports:
+      - "8083:8083"
+    volumes:
+      - /root/project/jdk1.8.0_202:/usr/local/java
+      - /root/project/platform-parent/interaction-service/target:/app
+    environment:
+      - JAVA_HOME=/usr/local/java
+      - PATH=/usr/local/java/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/bin
+    command: /usr/local/java/bin/java -jar /app/interaction-service-0.0.1-SNAPSHOT.jar
+    depends_on:
+      - redis
+      - nacos
+    networks:
+      - short-video-net
+    restart: always

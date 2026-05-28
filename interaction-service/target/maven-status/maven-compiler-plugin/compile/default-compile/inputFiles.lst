@@ -1,0 +1,11 @@
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\config\RedisConfig.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\controller\InteractionController.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\InteractionServiceApplication.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\mapper\CommentMapper.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\mapper\FavoriteMapper.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\mapper\FollowMapper.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\mapper\LikeMapper.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\service\CommentService.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\service\FavoriteService.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\service\FollowService.java
+C:\Users\w2006\Desktop\short-video-platform\interaction-service\src\main\java\com\example\interactionservice\service\LikeService.java

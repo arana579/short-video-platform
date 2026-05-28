@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="e5d20005-7ed8-423b-8aad-4c5e6d961e7c" name="RockyLinux-VM">
+        <fileTransfer rootFolder="/root" accessType="SFTP" host="192.168.48.200" port="22" sshConfigId="c883d38e-4fc6-42c6-ba52-453c8727b0b8" sshConfig="root@192.168.48.200:22 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

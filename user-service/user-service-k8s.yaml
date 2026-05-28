@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service-v1
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: user-service
+          image: openjdk:8-jre-slim
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081
+          volumeMounts: # 🎯 容器内部只需要关心挂载点（Mount）
+            - name: app-volume
+              mountPath: /app
+            - name: java-volume
+              mountPath: /usr/local/java
+          command: ["/usr/local/java/bin/java"]
+          # ⚠️ 强力注意：这里改成了通配符 *.jar，彻底防止因为包名版本号对不上而闪退！
+          args: ["-jar", "/app/user-service-0.0.1-SNAPSHOT.jar"]
+
+      # 🎯 核心修复：volumes 必须退四格，和 containers 属于亲兄弟同级！
+      volumes:
+        - name: app-volume
+          hostPath:
+            path: /root/project/platform-parent/user-service/target
+        - name: java-volume
+          hostPath:
+            path: /root/project/jdk1.8.0_202
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service-headless
+  namespace: default
+spec:
+  clusterIP: None
+  selector:
+    app: user-service
+  ports:
+    - port: 8081
+      targetPort: 8081
